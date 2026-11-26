@@ -348,17 +348,6 @@ async function onMessage(request, sender) {
             ubolLog(`executeScript/${reason}`);
         });
 
-    case 'getSyncStatus':
-        return getSyncStatus();
-
-    case 'syncPushNow':
-        await pushToSync(true);
-        return getSyncStatus();
-
-    case 'syncPullNow':
-        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
-        return getSyncStatus();
-
     default:
         break;
     }
@@ -407,17 +396,6 @@ async function onMessage(request, sender) {
         );
         return response;
     }
-
-    case 'getSyncStatus':
-        return getSyncStatus();
-
-    case 'syncPushNow':
-        await pushToSync(true);
-        return getSyncStatus();
-
-    case 'syncPullNow':
-        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
-        return getSyncStatus();
 
     default:
         break;
@@ -761,17 +739,6 @@ function onCommand(command, tab) {
         });
         break;
     }
-    case 'getSyncStatus':
-        return getSyncStatus();
-
-    case 'syncPushNow':
-        await pushToSync(true);
-        return getSyncStatus();
-
-    case 'syncPullNow':
-        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
-        return getSyncStatus();
-
     default:
         break;
     }
