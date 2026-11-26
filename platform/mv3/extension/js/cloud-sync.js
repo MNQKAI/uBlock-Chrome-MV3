@@ -49,12 +49,13 @@ import { ubolErr } from './debug.js';
 
 /******************************************************************************/
 
-const CHUNK_SIZE = 6500;
+const CHUNK_SIZE = 3500;
 const MAX_TOTAL_BYTES = 92000;
 const DEBOUNCE_MS = 1500;
 
 let deviceId = '';
 let lastAppliedHash = '';
+let lastError = '';
 let isApplyingRemote = false;
 let pushTimer;
 
@@ -85,7 +86,7 @@ async function buildLocalSnapshot() {
         sandboxFilters,
         userDnrRules,
     ] = await Promise.all([
-        getFilteringModeDetails(),
+        getFilteringModeDetails(true),
         getAllCustomFilters(),
         getSandboxFilters(),
         localRead('userDnrRules'),
@@ -143,9 +144,11 @@ export async function pushToSync(force = false) {
             await browser.storage.sync.remove(staleKeys);
         }
         lastAppliedHash = hash;
+        lastError = '';
         await localWrite('syncLastTs', meta.ts);
         return true;
     } catch (err) {
+        lastError = String(err);
         ubolErr(`cloud-sync/push: ${err}`);
         return false;
     }
@@ -203,7 +206,10 @@ export async function pullFromSync(handlers, force = false) {
                 await handlers.applyRulesets(data.enabledRulesets);
             }
             if ( data.filteringModes && typeof data.filteringModes === 'object' ) {
-                await setFilteringModeDetails(data.filteringModes);
+                const fm = data.filteringModes;
+                if ( Array.isArray(fm.none) || Array.isArray(fm.basic) || Array.isArray(fm.optimal) || Array.isArray(fm.complete) ) {
+                    await setFilteringModeDetails(fm);
+                }
             }
             await removeAllCustomFilters('*');
             if ( Array.isArray(data.customFilters) ) {
@@ -222,12 +228,14 @@ export async function pullFromSync(handlers, force = false) {
             await updateUserRules();
             await registerContentScripts();
             lastAppliedHash = meta.hash;
+            lastError = '';
             await localWrite('syncLastTs', meta.ts);
             return true;
         } finally {
             isApplyingRemote = false;
         }
     } catch (err) {
+        lastError = String(err);
         ubolErr(`cloud-sync/pull: ${err}`);
         return false;
     }
@@ -266,9 +274,9 @@ export async function getSyncStatus() {
                 }
             }
         }
-        return { supported: true, extensionId, lastSyncTs, cloudMeta, cloudFilterCount };
+        return { supported: true, extensionId, lastSyncTs, cloudMeta, cloudFilterCount, lastError };
     } catch {
-        return { supported: true, extensionId, lastSyncTs, cloudMeta: null, cloudFilterCount: 0 };
+        return { supported: true, extensionId, lastSyncTs, cloudMeta: null, cloudFilterCount: 0, lastError };
     }
 }
 

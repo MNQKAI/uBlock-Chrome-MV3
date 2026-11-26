@@ -364,11 +364,12 @@ function renderSyncStatus(status) {
         return;
     }
     const idPart = status.extensionId ? `ID: ${status.extensionId}` : '';
+    const errPart = status.lastError ? ` · Error: ${status.lastError}` : '';
     if ( status.cloudMeta && status.cloudMeta.ts ) {
         const when = new Date(status.cloudMeta.ts).toLocaleString();
-        el.textContent = `Synced (${status.cloudFilterCount} custom filters) · Last cloud update: ${when} · ${idPart}`;
+        el.textContent = `Synced (${status.cloudFilterCount} custom filters) · Last cloud update: ${when} · ${idPart}${errPart}`;
     } else {
-        el.textContent = `No synced data in Chrome Sync yet. Click "Push to Chrome Sync" on your primary device. · ${idPart}`;
+        el.textContent = `No synced data in Chrome Sync yet. Click "Push to Chrome Sync" on your primary device. · ${idPart}${errPart}`;
     }
 }
 
