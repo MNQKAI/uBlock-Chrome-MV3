@@ -136,7 +136,13 @@ import { dnr } from './ext-compat.js';
 import { setPopupBlockMode } from './prevent-popup.js';
 import { supportsOffscreenDocument } from './ext-offscreen.js';
 import { toggleToolbarIcon } from './action.js';
-import { initCloudSync } from './cloud-sync.js';
+import {
+    getSyncStatus,
+    initCloudSync,
+    pullFromSync,
+    pushToSync,
+    registerCloudSyncListeners,
+} from './cloud-sync.js';
 
 /******************************************************************************/
 
@@ -342,6 +348,17 @@ async function onMessage(request, sender) {
             ubolLog(`executeScript/${reason}`);
         });
 
+    case 'getSyncStatus':
+        return getSyncStatus();
+
+    case 'syncPushNow':
+        await pushToSync(true);
+        return getSyncStatus();
+
+    case 'syncPullNow':
+        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
+        return getSyncStatus();
+
     default:
         break;
     }
@@ -390,6 +407,17 @@ async function onMessage(request, sender) {
         );
         return response;
     }
+
+    case 'getSyncStatus':
+        return getSyncStatus();
+
+    case 'syncPushNow':
+        await pushToSync(true);
+        return getSyncStatus();
+
+    case 'syncPullNow':
+        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
+        return getSyncStatus();
 
     default:
         break;
@@ -693,6 +721,17 @@ async function onMessage(request, sender) {
     case 'keepAlive':
         return;
 
+    case 'getSyncStatus':
+        return getSyncStatus();
+
+    case 'syncPushNow':
+        await pushToSync(true);
+        return getSyncStatus();
+
+    case 'syncPullNow':
+        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
+        return getSyncStatus();
+
     default:
         break;
     }
@@ -722,6 +761,17 @@ function onCommand(command, tab) {
         });
         break;
     }
+    case 'getSyncStatus':
+        return getSyncStatus();
+
+    case 'syncPushNow':
+        await pushToSync(true);
+        return getSyncStatus();
+
+    case 'syncPullNow':
+        await pullFromSync({ applyRulesets, setDeveloperMode }, true);
+        return getSyncStatus();
+
     default:
         break;
     }
@@ -928,3 +978,5 @@ browser.alarms.onAlarm.addListener(alarm => {
         processDueJobs(onMessage);
     });
 });
+
+registerCloudSyncListeners(isFullyInitialized, { applyRulesets, setDeveloperMode });

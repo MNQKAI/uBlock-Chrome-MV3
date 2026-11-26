@@ -22,6 +22,7 @@
 import {
     browser,
     localRead, localRemove, localWrite,
+    runtime,
 } from './ext.js';
 import {
     rulesetConfig,
@@ -66,6 +67,17 @@ function hashString(str) {
     return (h >>> 0).toString(16).padStart(8, '0');
 }
 
+async function ensureDeviceId() {
+    if ( deviceId !== '' ) { return deviceId; }
+    let id = await localRead('syncDeviceId');
+    if ( typeof id !== 'string' || id === '' ) {
+        id = crypto.randomUUID();
+        await localWrite('syncDeviceId', id);
+    }
+    deviceId = id;
+    return deviceId;
+}
+
 async function buildLocalSnapshot() {
     const [
         filteringModes,
@@ -92,17 +104,18 @@ async function buildLocalSnapshot() {
     };
 }
 
-async function pushToSync() {
-    if ( isApplyingRemote || !browser.storage?.sync ) { return; }
+export async function pushToSync(force = false) {
+    if ( isApplyingRemote || !browser.storage?.sync ) { return false; }
     try {
+        await ensureDeviceId();
         const snapshot = await buildLocalSnapshot();
         const json = JSON.stringify(snapshot);
         if ( json.length > MAX_TOTAL_BYTES ) {
             ubolErr('cloud-sync: payload exceeds Chrome sync quota');
-            return;
+            return false;
         }
         const hash = hashString(json);
-        if ( hash === lastAppliedHash ) { return; }
+        if ( !force && hash === lastAppliedHash ) { return false; }
 
         const prev = await browser.storage.sync.get('sync_meta');
         const prevChunks = prev?.sync_meta?.chunks || 0;
@@ -131,23 +144,27 @@ async function pushToSync() {
         }
         lastAppliedHash = hash;
         await localWrite('syncLastTs', meta.ts);
+        return true;
     } catch (err) {
         ubolErr(`cloud-sync/push: ${err}`);
+        return false;
     }
 }
 
-async function pullFromSync(handlers) {
-    if ( !browser.storage?.sync ) { return; }
+export async function pullFromSync(handlers, force = false) {
+    if ( !browser.storage?.sync ) { return false; }
     try {
+        await ensureDeviceId();
         const { sync_meta: meta } = await browser.storage.sync.get('sync_meta');
         if ( !meta || typeof meta.chunks !== 'number' ) {
-            await pushToSync();
-            return;
+            return false;
         }
         const localTs = (await localRead('syncLastTs')) || 0;
-        if ( meta.hash === lastAppliedHash ) { return; }
-        if ( meta.deviceId === deviceId && meta.ts <= localTs ) { return; }
-        if ( meta.ts <= localTs ) { return; }
+        if ( !force ) {
+            if ( meta.hash === lastAppliedHash ) { return false; }
+            if ( meta.deviceId === deviceId && meta.ts <= localTs ) { return false; }
+            if ( meta.ts <= localTs ) { return false; }
+        }
 
         const keys = [];
         for ( let i = 0; i < meta.chunks; i++ ) {
@@ -156,10 +173,10 @@ async function pullFromSync(handlers) {
         const bin = await browser.storage.sync.get(keys);
         let raw = '';
         for ( const k of keys ) {
-            if ( typeof bin[k] !== 'string' ) { return; }
+            if ( typeof bin[k] !== 'string' ) { return false; }
             raw += bin[k];
         }
-        if ( hashString(raw) !== meta.hash ) { return; }
+        if ( hashString(raw) !== meta.hash ) { return false; }
 
         const data = JSON.parse(raw);
         isApplyingRemote = true;
@@ -206,11 +223,52 @@ async function pullFromSync(handlers) {
             await registerContentScripts();
             lastAppliedHash = meta.hash;
             await localWrite('syncLastTs', meta.ts);
+            return true;
         } finally {
             isApplyingRemote = false;
         }
     } catch (err) {
         ubolErr(`cloud-sync/pull: ${err}`);
+        return false;
+    }
+}
+
+export async function getSyncStatus() {
+    const supported = Boolean(browser.storage?.sync);
+    const extensionId = runtime.id || '';
+    const lastSyncTs = (await localRead('syncLastTs')) || 0;
+    if ( !supported ) {
+        return { supported: false, extensionId, lastSyncTs, cloudMeta: null, cloudFilterCount: 0 };
+    }
+    try {
+        const { sync_meta: cloudMeta = null } = await browser.storage.sync.get('sync_meta');
+        let cloudFilterCount = 0;
+        if ( cloudMeta && typeof cloudMeta.chunks === 'number' ) {
+            const keys = [];
+            for ( let i = 0; i < cloudMeta.chunks; i++ ) {
+                keys.push(`sync_c${i}`);
+            }
+            const bin = await browser.storage.sync.get(keys);
+            let raw = '';
+            let complete = true;
+            for ( const k of keys ) {
+                if ( typeof bin[k] !== 'string' ) { complete = false; break; }
+                raw += bin[k];
+            }
+            if ( complete && hashString(raw) === cloudMeta.hash ) {
+                const data = JSON.parse(raw);
+                if ( Array.isArray(data.customFilters) ) {
+                    for ( const [ , selectors ] of data.customFilters ) {
+                        if ( Array.isArray(selectors) ) {
+                            cloudFilterCount += selectors.length;
+                        }
+                    }
+                }
+            }
+        }
+        return { supported: true, extensionId, lastSyncTs, cloudMeta, cloudFilterCount };
+    } catch {
+        return { supported: true, extensionId, lastSyncTs, cloudMeta: null, cloudFilterCount: 0 };
     }
 }
 
@@ -222,29 +280,30 @@ function isSyncableLocalKey(key) {
         key.startsWith('site.');
 }
 
+export function registerCloudSyncListeners(isFullyInitialized, handlers) {
+    if ( !browser.storage?.onChanged ) { return; }
+    browser.storage.onChanged.addListener((changes, areaName) => {
+        isFullyInitialized.then(async () => {
+            await ensureDeviceId();
+            if ( areaName === 'sync' ) {
+                const hasSyncKey = Object.keys(changes).some(k => k.startsWith('sync_'));
+                if ( !hasSyncKey ) { return; }
+                if ( !isApplyingRemote ) {
+                    await pullFromSync(handlers);
+                }
+                return;
+            }
+            if ( areaName === 'local' && !isApplyingRemote ) {
+                if ( Object.keys(changes).some(isSyncableLocalKey) === false ) { return; }
+                clearTimeout(pushTimer);
+                pushTimer = self.setTimeout(() => { pushToSync(); }, DEBOUNCE_MS);
+            }
+        });
+    });
+}
+
 export async function initCloudSync(handlers) {
     if ( !browser.storage?.sync ) { return; }
-    let id = await localRead('syncDeviceId');
-    if ( typeof id !== 'string' || id === '' ) {
-        id = crypto.randomUUID();
-        await localWrite('syncDeviceId', id);
-    }
-    deviceId = id;
-
-    browser.storage.onChanged.addListener((changes, areaName) => {
-        if ( areaName === 'sync' && changes.sync_meta?.newValue ) {
-            const meta = changes.sync_meta.newValue;
-            if ( !isApplyingRemote && meta.deviceId !== deviceId ) {
-                pullFromSync(handlers);
-            }
-            return;
-        }
-        if ( areaName === 'local' && !isApplyingRemote ) {
-            if ( Object.keys(changes).some(isSyncableLocalKey) === false ) { return; }
-            clearTimeout(pushTimer);
-            pushTimer = self.setTimeout(() => { pushToSync(); }, DEBOUNCE_MS);
-        }
-    });
-
+    await ensureDeviceId();
     await pullFromSync(handlers);
 }

@@ -353,3 +353,48 @@ sendMessage({
 });
 
 /******************************************************************************/
+
+/******************************************************************************/
+
+function renderSyncStatus(status) {
+    const el = qs$('#cloudSyncStatus');
+    if ( !el ) { return; }
+    if ( !status || !status.supported ) {
+        el.textContent = 'Chrome Sync is not available in this browser.';
+        return;
+    }
+    const idPart = status.extensionId ? `ID: ${status.extensionId}` : '';
+    if ( status.cloudMeta && status.cloudMeta.ts ) {
+        const when = new Date(status.cloudMeta.ts).toLocaleString();
+        el.textContent = `Synced (${status.cloudFilterCount} custom filters) · Last cloud update: ${when} · ${idPart}`;
+    } else {
+        el.textContent = `No synced data in Chrome Sync yet. Click "Push to Chrome Sync" on your primary device. · ${idPart}`;
+    }
+}
+
+sendMessage({ what: 'getSyncStatus' }).then(renderSyncStatus).catch(() => {});
+
+dom.on('#syncPushBtn', 'click', async () => {
+    const btn = qs$('#syncPushBtn');
+    if ( btn ) { btn.disabled = true; }
+    try {
+        const status = await sendMessage({ what: 'syncPushNow' });
+        renderSyncStatus(status);
+    } finally {
+        if ( btn ) { btn.disabled = false; }
+    }
+});
+
+dom.on('#syncPullBtn', 'click', async () => {
+    const btn = qs$('#syncPullBtn');
+    if ( btn ) { btn.disabled = true; }
+    try {
+        const status = await sendMessage({ what: 'syncPullNow' });
+        renderSyncStatus(status);
+        if ( status?.cloudMeta?.ts ) {
+            self.location.reload();
+        }
+    } finally {
+        if ( btn ) { btn.disabled = false; }
+    }
+});
