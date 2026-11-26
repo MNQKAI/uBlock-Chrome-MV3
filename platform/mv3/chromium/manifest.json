@@ -9,9 +9,9 @@
   },
   "author": "Raymond Hill",
   "background": {
-      "service_worker": "/js/background.js",
-      "type": "module"
-   },
+    "service_worker": "/js/background.js",
+    "type": "module"
+  },
   "commands": {
     "enter-zapper-mode": {
       "description": "__MSG_zapperTipEnter__"
@@ -21,8 +21,7 @@
     }
   },
   "declarative_net_request": {
-    "rule_resources": [
-    ]
+    "rule_resources": []
   },
   "default_locale": "en",
   "description": "__MSG_extShortDesc__",
@@ -92,5 +91,6 @@
       ],
       "use_dynamic_url": true
     }
-  ]
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuEs/lV/lQguouvItx47qGna50etxXq1ovEt+rm9UO4R/ROFcHXhqjcy98LbAq5qMeAlwiyTn/w9+IUf/VZ+fvkuTVn4imdRTlILajJlIUv0UN3qlSq9Jv8biX8pm3AZlKJguQqMd6+UOCVQ5+valgIOVH0U0wBq4ACofYSry38x4L24L445SVeHj9xzdWJGDnUzlZ7JwPqNzewbGIzv07qfStLvFe8GUslh6trpxsoD5qm89S3oxHdi6c9bHH60geE9mv+MYwJpoQmKp7Rp/tQMxsDp0IloWvJYOUE3GoDh5z33EEIEjJa5gIkYx2SwiDMgjGAmjThj+MAoRi4qhcwIDAQAB"
 }

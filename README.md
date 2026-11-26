@@ -7,6 +7,7 @@
 - **Multi-Element Eyedropper Picker:** Stays active after clicking **Create** so you can block multiple page elements in a single session (press **X** or **Escape** when done).
 - **Smart Distinguishing-Attribute Selectors:** Automatically includes `title`, `aria-label`, `alt`, `href`, `name`, `placeholder`, and `data-testid` attributes so items sharing the same classes (e.g., YouTube sidebar entries) can be isolated in one click.
 - **Minimal, Distraction-Free Interface:** Removed "Report an issue" and non-functional About clutter.
+- **Automatic Cross-Device Chrome Sync:** Automatically syncs settings, filter lists, per-site modes, and custom filters across your devices via Chrome Sync (`chrome.storage.sync`), even when devices are offline at different times, using a fixed Extension ID in `manifest.json`.
 
 ## Quick Install in Chrome (No Build Required)
 1. Download **`uBlock-Chrome-MV3.zip`** from the [Releases](https://github.com/MNQKAI/uBlock-Chrome-MV3/releases/latest) page and extract it to a permanent folder.

@@ -136,6 +136,7 @@ import { dnr } from './ext-compat.js';
 import { setPopupBlockMode } from './prevent-popup.js';
 import { supportsOffscreenDocument } from './ext-offscreen.js';
 import { toggleToolbarIcon } from './action.js';
+import { initCloudSync } from './cloud-sync.js';
 
 /******************************************************************************/
 
@@ -876,7 +877,12 @@ const isFullyInitialized = start().then(( ) => {
         return localWrite('goodStart', false).then(( ) => true);
     });
 }).then(restart => {
-    if ( restart !== true ) { return; }
+    if ( restart !== true ) {
+        initCloudSync({ applyRulesets, setDeveloperMode }).catch(reason => {
+            ubolErr(`cloudSync/${reason}`);
+        });
+        return;
+    }
     runtime.reload();
 });
 
