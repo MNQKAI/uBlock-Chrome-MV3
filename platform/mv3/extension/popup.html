@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html id="uBO-popup-panel" class="desktop">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="css/default.css">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/fa-icons.css">
+<link rel="stylesheet" href="css/filtering-mode.css">
+<link rel="stylesheet" href="css/popup.css">
+<title data-i18n="extName"></title>
+</head>
+
+<body class="loading busy">
+
+<main>
+    <div class="popupHeader">
+        <svg class="m3-icon m3-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 17.93c-3.45-.97-6-4.74-6-8.84V6.3l6-2.25 6 2.25v4.79c0 4.1-2.55 7.87-6 8.84z"/></svg>
+        <div id="hostname"><span></span>&shy;<span></span></div>
+    </div>
+    <!-- -------- -->
+    <div class="modeCard needData">
+        <div class="filteringModeSlider">
+            <div class="filteringModeButton"><div></div></div>
+            <span data-level="0" aria-label="filteringMode0Name"></span>
+            <span data-level="1" aria-label="filteringMode1Name"></span>
+            <span data-level="2" aria-label="filteringMode2Name"></span>
+            <span data-level="3" aria-label="filteringMode3Name"></span>
+        </div>
+        <!-- -------- -->
+        <div id="filteringModeText"><label data-i18n="popupFilteringModeLabel">_</label><br><span>_</span><span></span></div>
+    </div>
+    <!-- -------- -->
+    <div class="toolMenu localTools needHTTP">
+        <label data-i18n="popupLocalToolsLabel"></label>
+        <span id="gotoZapper" class="tool enabled" tabindex="0">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z"/></svg>
+            <span data-i18n="zapperTipEnter">_</span>
+        </span>
+        <span id="gotoPicker" class="tool enabled" tabindex="0">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.71 5.63l-2.34-2.34a.996.996 0 0 0-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12c.4-.4.4-1.03.01-1.42zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg>
+            <span data-i18n="pickerTipEnter">_</span>
+        </span>
+        <span id="gotoUnpicker" class="tool" tabindex="0">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <span data-i18n="unpickerTipEnter">_</span>
+        </span>
+    </div>
+    <!-- -------- -->
+    <div class="toolRibbon globalTools">
+        <span id="gotoMatchedRules" class="tool" tabindex="0" title="Show matched rules"><svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg><span class="caption">Matched rules</span></span>
+        <span id="gotoDashboard" class="tool enabled" tabindex="0" data-i18n-title="popupTipDashboard"><svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span class="caption" data-i18n="settingsPageName"></span></span>
+    </div>
+</main>
+<aside>
+    <span class="fa-icon">spinner</span>
+</aside>
+
+<script src="js/theme.js" type="module"></script>
+<script src="js/fa-icons.js" type="module"></script>
+<script src="js/i18n.js" type="module"></script>
+<script src="js/popup.js" type="module"></script>
+
+</body>
+
+</html>

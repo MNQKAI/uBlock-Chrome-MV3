@@ -1,0 +1,106 @@
+:root {
+    --filtering-mode-button-size: 60px;
+    --filtering-mode-slider-width: calc(4 * var(--filtering-mode-button-size) + 3px);
+    --filtering-mode-slider-background: var(--md-sys-color-surface-container-highest);
+}
+
+.filteringModeSlider {
+    align-items: center;
+    box-sizing: content-box;
+    container-type: size;
+    display: flex;
+    height: 36px;
+    justify-content: center;
+    padding: 4px;
+    position: relative;
+    width: var(--filtering-mode-slider-width);
+    border-radius: 9999px;
+    background-color: var(--md-sys-color-surface-container-highest);
+}
+
+.filteringModeButton {
+    top: 4px;
+    height: 36px;
+    width: var(--filtering-mode-button-size);
+    position: absolute;
+    z-index: 10;
+    border-radius: 9999px;
+    cursor: grab;
+    transition: left 200ms cubic-bezier(0.2, 0, 0, 1),
+                right 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.filteringModeSlider.moving .filteringModeButton {
+    cursor: grabbing;
+    transition: none;
+}
+
+.filteringModeButton > div {
+    box-sizing: border-box;
+    height: 100%;
+    width: 100%;
+    border-radius: 9999px;
+    background-color: var(--md-sys-color-primary);
+    box-shadow: var(--md-sys-elevation-1);
+    transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+                transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.filteringModeSlider.moving .filteringModeButton > div,
+.filteringModeButton > div:hover {
+    filter: brightness(0.95);
+}
+
+.filteringModeSlider[data-level="0"] .filteringModeButton > div {
+    background-color: var(--md-sys-color-outline);
+}
+
+.filteringModeSlider span[data-level] {
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 36px;
+    margin-left: 1px;
+    width: var(--filtering-mode-button-size);
+    border-radius: 9999px;
+    background-color: transparent;
+    position: relative;
+    cursor: pointer;
+}
+
+.filteringModeSlider span[data-level]:first-of-type {
+    margin-left: 0;
+}
+
+.filteringModeSlider.moving span[data-level] {
+    pointer-events: none;
+}
+
+.filteringModeSlider span[data-level]::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%);
+    background-color: var(--md-sys-color-on-surface-variant);
+    opacity: 0.45;
+}
+
+.filteringModeSlider[data-level="0"] .filteringModeButton { left: 4px; }
+.filteringModeSlider[data-level="1"] .filteringModeButton { left: calc(var(--filtering-mode-button-size) + 5px); }
+.filteringModeSlider[data-level="2"] .filteringModeButton { left: calc(var(--filtering-mode-button-size) * 2 + 6px); }
+.filteringModeSlider[data-level="3"] .filteringModeButton { left: calc(var(--filtering-mode-button-size) * 3 + 7px); }
+
+[dir="rtl"] .filteringModeSlider span[data-level] {
+    margin-left: 0;
+    margin-right: 1px;
+}
+[dir="rtl"] .filteringModeSlider span[data-level]:first-of-type {
+    margin-right: 0;
+}
+[dir="rtl"] .filteringModeSlider[data-level="0"] .filteringModeButton { left: auto; right: 4px; }
+[dir="rtl"] .filteringModeSlider[data-level="1"] .filteringModeButton { left: auto; right: calc(var(--filtering-mode-button-size) + 5px); }
+[dir="rtl"] .filteringModeSlider[data-level="2"] .filteringModeButton { left: auto; right: calc(var(--filtering-mode-button-size) * 2 + 6px); }
+[dir="rtl"] .filteringModeSlider[data-level="3"] .filteringModeButton { left: auto; right: calc(var(--filtering-mode-button-size) * 3 + 7px); }

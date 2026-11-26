@@ -1,0 +1,284 @@
+header {
+    background-color: var(--surface-1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    }
+nav {
+    border: 0;
+    border-bottom: 1px solid var(--border-1);
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    overflow-x: hidden;
+    padding: 0;
+    }
+nav > .tabButton {
+    background-color: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    color: var(--dashboard-tab-ink);
+        fill: var(--dashboard-tab-ink);
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    padding: 0.7em 1.4em calc(0.7em - 3px);
+    text-decoration: none;
+    white-space: nowrap;
+    }
+nav > .tabButton:focus {
+    outline: 0;
+    }
+nav > .tabButton:hover {
+    background-color: var(--dashboard-tab-hover-surface);
+    border-bottom-color: var(--dashboard-tab-hover-border);
+    }
+
+body[data-pane="settings"] #dashboard-nav .tabButton[data-pane="settings"],
+body[data-pane="rulesets"] #dashboard-nav .tabButton[data-pane="rulesets"],
+body[data-pane="filters"] #dashboard-nav .tabButton[data-pane="filters"],
+body[data-pane="develop"] #dashboard-nav .tabButton[data-pane="develop"],
+body[data-pane="about"] #dashboard-nav .tabButton[data-pane="about"] {
+    background-color: var(--dashboard-tab-active-surface);
+    border-bottom: 3px solid var(--dashboard-tab-active-ink);
+    color: var(--dashboard-tab-active-ink);
+        fill: var(--dashboard-tab-active-ink);
+    }
+body:not([data-develop="true"]) #dashboard-nav .tabButton[data-pane="develop"] {
+    display: none;
+    }
+body:not([data-pane="rulesets"]) header [data-pane-related="rulesets"] {
+    display: none;
+    }
+
+body > section {
+    box-sizing: border-box;
+    display: none;
+    padding: 0 var(--default-gap-xxsmall);
+    padding-bottom: 2rem;
+    }
+body [data-pane-related] {
+    padding: 0 var(--default-gap-xxsmall);
+    }
+
+body[data-pane="settings"]:not(.busy) > section[data-pane="settings"],
+body[data-pane="rulesets"]:not(.busy) > section[data-pane="rulesets"],
+body[data-pane="filters"]:not(.busy) > section[data-pane="filters"],
+body[data-pane="develop"]:not(.busy) > section[data-pane="develop"],
+body[data-pane="about"]:not(.busy) > section[data-pane="about"],
+body.busy[data-pane] > section[data-pane="busy"] {
+    display: block;
+    }
+
+/* high dpi devices */
+:root.hidpi .tabButton {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    }
+
+/* touch-screen devices */
+:root.mobile nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    }
+:root.mobile nav .logo {
+    display: none;
+    }
+
+/* ==========================================================================
+   Google Material Design 3 (M3) Dashboard
+   ========================================================================== */
+header {
+    background-color: var(--md-sys-color-surface-container-low);
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+nav {
+    border-bottom: 0;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 16px;
+    align-items: center;
+    gap: 4px;
+}
+
+nav > .logo {
+    display: inline-flex;
+    align-items: center;
+    padding-inline-end: 12px;
+}
+
+nav > .tabButton {
+    min-height: 48px;
+    padding: 0 18px;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface-variant);
+    border-bottom: 3px solid transparent;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+                color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+body[data-pane="settings"] #dashboard-nav .tabButton[data-pane="settings"],
+body[data-pane="rulesets"] #dashboard-nav .tabButton[data-pane="rulesets"],
+body[data-pane="filters"] #dashboard-nav .tabButton[data-pane="filters"],
+body[data-pane="develop"] #dashboard-nav .tabButton[data-pane="develop"] {
+    color: var(--md-sys-color-primary);
+    border-bottom-color: var(--md-sys-color-primary);
+    background-color: transparent;
+}
+
+body > section {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 16px 24px 32px;
+}
+
+body [data-pane-related] {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 12px 24px;
+}
+
+/* ==========================================================================
+   Google Material Design 3 (M3) Navigation Drawer Dashboard
+   ========================================================================== */
+.m3-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.m3-brand-icon {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    fill: var(--md-sys-color-primary);
+}
+
+@media (min-width: 768px) {
+    body {
+        display: grid;
+        grid-template-columns: 256px minmax(0, 1fr);
+        align-items: start;
+        min-height: 100vh;
+        width: 100%;
+        background-color: var(--md-sys-color-surface);
+    }
+
+    header {
+        grid-column: 1;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 256px;
+        box-sizing: border-box;
+        background-color: var(--md-sys-color-surface-container-low);
+        border-right: 1px solid var(--md-sys-color-outline-variant);
+        border-bottom: 0;
+        padding: 20px 12px;
+        z-index: 10;
+    }
+
+    nav#dashboard-nav {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        max-width: none;
+        padding: 0;
+    }
+
+    nav > .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 16px 20px;
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface);
+    }
+
+    nav > .tabButton {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 9999px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant);
+        background: transparent;
+    }
+
+    body[data-pane="settings"] #dashboard-nav .tabButton[data-pane="settings"],
+    body[data-pane="rulesets"] #dashboard-nav .tabButton[data-pane="rulesets"],
+    body[data-pane="filters"] #dashboard-nav .tabButton[data-pane="filters"],
+    body[data-pane="develop"] #dashboard-nav .tabButton[data-pane="develop"] {
+        background-color: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-weight: 600;
+        border-bottom: 0;
+    }
+
+    body > section {
+        grid-column: 2;
+        max-width: 780px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 28px 36px 48px;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 767px) {
+    body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    header {
+        width: 100%;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        padding: 8px 12px;
+    }
+
+    nav#dashboard-nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 4px;
+        padding: 0;
+    }
+
+    nav > .logo .brandTitle {
+        display: none;
+    }
+
+    nav > .tabButton {
+        width: auto;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 9999px;
+    }
+
+    body[data-pane="settings"] #dashboard-nav .tabButton[data-pane="settings"],
+    body[data-pane="rulesets"] #dashboard-nav .tabButton[data-pane="rulesets"],
+    body[data-pane="filters"] #dashboard-nav .tabButton[data-pane="filters"],
+    body[data-pane="develop"] #dashboard-nav .tabButton[data-pane="develop"] {
+        background-color: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        border-bottom: 0;
+    }
+}
